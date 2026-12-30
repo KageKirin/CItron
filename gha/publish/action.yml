@@ -1,0 +1,32 @@
+name: Publish Project
+description: This action publishes the project using `dotnet nuget`.
+
+inputs:
+  source:
+    description: The NuGet source to publish to (e.g., https://api.nuget.org/v3/index.json).
+    required: false
+    default: https://api.nuget.org/v3/index.json
+  api-key:
+    description: The NuGet API key for publishing packages.
+    required: true
+  packages:
+    description: The packages to publish (e.g., `src/**/*.nupkg`).
+    required: false
+    default: .artifacts/package/release/*.nupkg
+
+runs:
+  using: composite
+  steps:
+  - name: Pack project
+    shell: bash
+    env:
+      VERBOSITY: ${{ runner.debug == '1' && 'detailed' || 'minimal' }}
+    run: dotnet pack -v $VERBOSITY src
+
+  - name: Publish project
+    shell: bash
+    env:
+      VERBOSITY: ${{ runner.debug == '1' && 'detailed' || 'minimal' }}
+      NUGET_API_KEY: ${{ inputs.api-key }}
+      NUGET_SYMBOL_API_KEY: ${{ inputs.api-key }}
+    run: dotnet nuget push -v $VERBOSITY ${{ inputs.packages }}
