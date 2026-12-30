@@ -1,0 +1,20 @@
+name: Setup System
+description: This action sets up the system for building and publishing .NET projects.
+
+inputs:
+  dotnet-version:
+    description: The version of the .NET SDK to install (e.g., 6.0.x, 7.0.x, 8.0.x).
+    required: false
+    default: 11.0.x
+  nuget-api-key:
+    description: The NuGet API key for publishing packages.
+    required: false
+
+runs:
+  using: composite
+  steps:
+  - name: Install .NET SDK
+    uses: actions/setup-dotnet@v6
+    with:
+      dotnet-version: ${{ inputs.dotnet-version }}
+      nuget-api-key: ${{ inputs.nuget-api-key }}
