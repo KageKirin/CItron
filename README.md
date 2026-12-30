@@ -1,5 +1,6 @@
 # CItron 🍋
 
+<img src="./Logo.png" align="right" width="128" />
 CItron [si.tʁon] is a C#-based CI/CD tool.
 
 It's totally **unrelated** to the Yuzu-fork (Switch emulator).
@@ -30,12 +31,9 @@ if needed.
 
 ## 🖇️ Components
 
-`Citron.CLI` is the frontend executable.
+`Citron.Cmd` is the frontend executable.
 
-`Citron.Core` is the library implementing the core functionality.
-
-`Citron.RRR` is the library implementing **R**untime **R**oslyn **R**ecompilation,
-a feature used to allow local feature extension.
+`Citron` is the library implementing the core functionality.
 
 ## ⚡ Getting Started
 
@@ -57,4 +55,8 @@ dotnet build
 
 Please refer to the [collaboration guide](./COLLABORATION.md).
 
-### NO AI SLOB
+## AI Usage Disclaimer
+
+This project aims to remain "AI-free" in such way that:
+- code remains thought off, written, tested and debugged by an organic human being
+- AI-assistance remains limited to the overrated code completion it is, e.g. XmlDoc summarizing and optionally unit/integration test (data) generation.
