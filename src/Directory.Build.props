@@ -39,4 +39,17 @@
     <Owners>$(Authors);$(Company)</Owners>
     <Company>KageKirin</Company>
   </PropertyGroup>
+
+  <PropertyGroup Label="common package files">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>CHANGELOG.md</PackageReleaseNotes>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup Label="packaged files">
+    <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)..\CHANGELOG.md" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)..\Icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
 </Project>
