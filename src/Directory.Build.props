@@ -56,4 +56,8 @@
   <PropertyGroup Label="MinVer configuration">
     <MinVerTagPrefix>v</MinVerTagPrefix>
   </PropertyGroup>
+
+  <ItemGroup Label="SourceLink configuration">
+    <SourceLinkGitHubHost Include="github.com" ContentUrl="https://raw.github.com" />
+  </ItemGroup>
 </Project>
