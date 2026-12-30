@@ -7,6 +7,8 @@
     <Nullable>enable</Nullable>
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath>$(MSBuildThisFileDirectory)..\.artifacts</ArtifactsPath>
+    <PackRelease>true</PackRelease>
+    <PublishRelease>true</PublishRelease>
   </PropertyGroup>
 
   <PropertyGroup Label="common publishing configuration">
