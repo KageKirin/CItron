@@ -25,4 +25,10 @@
     <RepositoryUrl>https://github.com/KageKirin/CItron.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
+
+  <PropertyGroup Label="CI specific configuration" Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <EnableSourceLink>true</EnableSourceLink>
+  </PropertyGroup>
 </Project>
