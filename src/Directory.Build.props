@@ -31,4 +31,12 @@
     <EnablePackageValidation>true</EnablePackageValidation>
     <EnableSourceLink>true</EnableSourceLink>
   </PropertyGroup>
+
+  <PropertyGroup Label="common package metadata">
+    <PackageProjectUrl>https://github.com/KageKirin/CItron</PackageProjectUrl>
+    <Copyright>Copyright © $(Owners) $([System.DateTime]::Now.Year)</Copyright>
+    <Authors>Christian Helmich</Authors>
+    <Owners>$(Authors);$(Company)</Owners>
+    <Company>KageKirin</Company>
+  </PropertyGroup>
 </Project>
