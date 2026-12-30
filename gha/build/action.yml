@@ -1,0 +1,17 @@
+name: Build Project
+description: This action builds the project using `dotnet`.
+
+inputs:
+  configuration:
+    description: The build configuration (e.g., Debug or Release).
+    required: false
+    default: Debug
+
+runs:
+  using: composite
+  steps:
+  - name: Build project
+    shell: bash
+    env:
+      VERBOSITY: ${{ runner.debug == '1' && 'detailed' || 'minimal' }}
+    run: dotnet build --configuration ${{ inputs.configuration }} -v $VERBOSITY src
