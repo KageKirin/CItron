@@ -1,0 +1,67 @@
+name: release
+description: Bump the version tag and create a release on GitHub.
+
+inputs:
+  token:
+    description: The GitHub token to use for authentication
+    required: true
+  dry-run:
+    description: Whether to run in dry-run mode
+    required: false
+    default: false
+
+runs:
+  using: composite
+  steps:
+  - uses: actions/setup-node@v4
+    with:
+      node-version: '24.x'
+  - run: npm install semver
+    shell: bash
+  - id: get-next-tag
+    name: Compute Next Tag
+    uses: actions/github-script@v9
+    with:
+      github-token: ${{ inputs.token }}
+      script: |
+        const semver = require('semver');
+        const tags = await github.rest.repos.listTags({
+          owner: context.repo.owner,
+          repo: context.repo.repo,
+          per_page: 100,
+        });
+        const tagNames = tags.data.map(tag => tag.name);
+        const tagSemvers = tagNames.map(tag => semver.parse(tag)).filter(semver => semver !== null);
+        // semver-sort tagnames in descending order
+        const sortedSemvers = tagSemvers.sort((a, b) => semver.compare(b, a));
+
+        // increment tag by patch version
+        const nextSemver = semver.inc(sortedSemvers[0].version, 'patch');
+        const nextTag = `v${nextSemver}`;
+        core.setOutput('next-tag', nextTag);
+
+  - id: release
+    name: Create Release
+    uses: actions/github-script@v9
+    with:
+      github-token: ${{ inputs.token }}
+      script: |
+        const dryRun = '${{ inputs.dry-run }}' === 'true';
+        const nextTag = '${{ steps.get-next-tag.outputs.next-tag }}';
+
+        if (dryRun) {
+          console.log(`Dry run mode: skipping release creation. Next tag would be: ${nextTag}`);
+          return;
+        }
+
+        // create a release with the next tag and auto-generated release notes
+        const releaseResponse = await github.rest.repos.createRelease({
+          owner: context.repo.owner,
+          repo: context.repo.repo,
+          tag_name: nextTag,
+          name: `Release ${nextTag}`,
+          draft: false,
+          prerelease: false,
+        });
+
+        console.log(`Release created: ${releaseResponse.data.html_url}`);
