@@ -52,4 +52,8 @@
     <None Include="$(MSBuildThisFileDirectory)..\CHANGELOG.md" Pack="true" PackagePath="\" />
     <None Include="$(MSBuildThisFileDirectory)..\Icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
+
+  <PropertyGroup Label="MinVer configuration">
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+  </PropertyGroup>
 </Project>
