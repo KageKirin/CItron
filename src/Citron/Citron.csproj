@@ -1,0 +1,6 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Package configuration">
+    <PackageId>Citron</PackageId>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+</Project>
