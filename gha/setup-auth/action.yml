@@ -8,6 +8,14 @@ inputs:
   ghapp-private-key:
     description: The GitHub App Private Key.
     required: true
+  auth-nuget:
+    description: Whether to authenticate with NuGet using OIDC. Set to `true` to enable NuGet authentication.
+    required: false
+    default: false
+  nuget-user:
+    description: The NuGet username for authentication.
+    required: false
+    default: ${{ github.actor }}
   permissions:
     description: |
       The permissions for the GitHub App (e.g., "contents:read", "issues:write", ...).
@@ -30,6 +38,9 @@ outputs:
   token:
     description: The GitHub App token generated for authentication.
     value: ${{ steps.ghapp-token.outputs.token }}
+  api-key:
+    description: The NuGet API key generated for authentication (if applicable).
+    value: ${{ steps.nuget-token.outputs.NUGET_API_KEY }}
 
 runs:
   using: composite
@@ -118,3 +129,17 @@ runs:
   - name: Export GitHub token
     shell: bash
     run: echo "GHAPP_TOKEN=${{ steps.ghapp-token.outputs.token }}" >> $GITHUB_ENV
+
+  - id: nuget-token
+    if: ${{ inputs.auth-nuget == 'true' && inputs.nuget-user != '' }}
+    name: Generate NuGet Authentication Token via OIDC
+    uses: NuGet/login@v1
+    with:
+      user: ${{ inputs.nuget-user }}
+
+  - name: Export NuGet API Key
+    if: ${{ steps.nuget-token.outputs.NUGET_API_KEY != '' }}
+    shell: bash
+    run: |
+      echo "NUGET_API_KEY=${{ steps.nuget-token.outputs.NUGET_API_KEY }}" >> $GITHUB_ENV
+      echo "NUGET_SYMBOL_API_KEY=${{ steps.nuget-token.outputs.NUGET_API_KEY }}" >> $GITHUB_ENV
