@@ -1,0 +1,57 @@
+name: release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+    paths: [src/**]
+
+jobs:
+  build:
+    # this job works as a retardant so that merging stacked PRs does not create multiple releases
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./gha/setup-auth
+        with:
+          ghapp-client-id: ${{ secrets.GHAPP_CLIENT_ID }}
+          ghapp-private-key: ${{ secrets.GHAPP_PRIVATE_KEY }}
+          repositories: ${{ github.repository }}
+          owner: ${{ github.repository_owner }}
+      - uses: ./gha/setup-system
+      - uses: ./gha/build
+        with:
+          configuration: ${{ matrix.configuration }}
+      - if: ${{ matrix.configuration == 'Release' }}
+        uses: ./gha/pack
+
+  release:
+    if: github.event.pull_request.merged == true && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            .github
+            gha
+      - id: setup-auth
+        uses: ./gha/setup-auth
+        with:
+          ghapp-client-id: ${{ secrets.GHAPP_CLIENT_ID }}
+          ghapp-private-key: ${{ secrets.GHAPP_PRIVATE_KEY }}
+          repositories: ${{ github.repository }}
+          owner: ${{ github.repository_owner }}
+      - uses: ./gha/setup-system
+      - uses: ./gha/release
+        with:
+          token: ${{ steps.setup-auth.outputs.token }}
+          dry-run: false
