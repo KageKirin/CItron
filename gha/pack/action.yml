@@ -1,0 +1,11 @@
+name: Pack Project
+description: This action packs the project using `dotnet`.
+
+runs:
+  using: composite
+  steps:
+  - name: Pack project
+    shell: bash
+    env:
+      VERBOSITY: ${{ runner.debug == '1' && 'detailed' || 'minimal' }}
+    run: dotnet pack -v $VERBOSITY src

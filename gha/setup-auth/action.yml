@@ -1,0 +1,120 @@
+name: Setup Authentication
+description: This action sets up authentication for GitHub through a GitHub App.
+
+inputs:
+  ghapp-client-id:
+    description: The GitHub App Client ID.
+    required: true
+  ghapp-private-key:
+    description: The GitHub App Private Key.
+    required: true
+  permissions:
+    description: |
+      The permissions for the GitHub App (e.g., "contents:read", "issues:write", ...).
+      See https://github.com/actions/create-github-app-token for a list of available permissions (naming convention: `permission-<resource>` becomes `<resource>:<access>`).
+      Whitespace-separated list of permissions.
+    required: false
+    default: >-
+      contents:read
+      packages:read
+  owner:
+    description: The owner of the repository (user or organization).
+    required: false
+    default: ${{ github.repository_owner }}
+  repositories:
+    description: Repositories to which the GitHub App has access. Whitespace-separated list of repositories.
+    required: false
+    default: ${{ github.event.repository.name }}
+
+outputs:
+  token:
+    description: The GitHub App token generated for authentication.
+    value: ${{ steps.ghapp-token.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+  - id: ghapp-permissions
+    name: Resolve GitHub App permissions
+    uses: actions/github-script@v9
+    env:
+      GHAPP_PERMISSIONS: ${{ inputs.permissions }}
+    with:
+      script: |
+        const permissions = process.env.GHAPP_PERMISSIONS.split(/\s+/).reduce((acc, perm) => {
+          const [resource, access] = perm.split(':');
+          acc[resource] = access;
+          return acc;
+        }, {});
+        for (const [resource, access] of Object.entries(permissions)) {
+          core.setOutput(`permission-${resource}`, access);
+        }
+
+  - id: ghapp-token
+    name: Setup GitHub authentication via GitHub App
+    uses: actions/create-github-app-token@v3
+    with:
+      client-id: ${{ inputs.ghapp-client-id }}
+      private-key: ${{ inputs.ghapp-private-key }}
+      repositories: ${{ inputs.repositories }}
+      owner: ${{ inputs.owner }}
+      permission-actions: ${{ steps.ghapp-permissions.outputs.permission-actions }}
+      permission-administration: ${{ steps.ghapp-permissions.outputs.permission-administration }}
+      permission-artifact-metadata: ${{ steps.ghapp-permissions.outputs.permission-artifact-metadata }}
+      permission-attestations: ${{ steps.ghapp-permissions.outputs.permission-attestations }}
+      permission-checks: ${{ steps.ghapp-permissions.outputs.permission-checks }}
+      permission-code-quality: ${{ steps.ghapp-permissions.outputs.permission-code-quality }}
+      permission-codespaces: ${{ steps.ghapp-permissions.outputs.permission-codespaces }}
+      permission-contents: ${{ steps.ghapp-permissions.outputs.permission-contents }}
+      permission-custom-properties-for-organizations: ${{ steps.ghapp-permissions.outputs.permission-custom-properties-for-organizations }}
+      permission-dependabot-secrets: ${{ steps.ghapp-permissions.outputs.permission-dependabot-secrets }}
+      permission-deployments: ${{ steps.ghapp-permissions.outputs.permission-deployments }}
+      permission-discussions: ${{ steps.ghapp-permissions.outputs.permission-discussions }}
+      permission-email-addresses: ${{ steps.ghapp-permissions.outputs.permission-email-addresses }}
+      permission-enterprise-custom-properties-for-organizations: ${{ steps.ghapp-permissions.outputs.permission-enterprise-custom-properties-for-organizations }}
+      permission-environments: ${{ steps.ghapp-permissions.outputs.permission-environments }}
+      permission-followers: ${{ steps.ghapp-permissions.outputs.permission-followers }}
+      permission-git-ssh-keys: ${{ steps.ghapp-permissions.outputs.permission-git-ssh-keys }}
+      permission-gpg-keys: ${{ steps.ghapp-permissions.outputs.permission-gpg-keys }}
+      permission-interaction-limits: ${{ steps.ghapp-permissions.outputs.permission-interaction-limits }}
+      permission-issues: ${{ steps.ghapp-permissions.outputs.permission-issues }}
+      permission-members: ${{ steps.ghapp-permissions.outputs.permission-members }}
+      permission-merge-queues: ${{ steps.ghapp-permissions.outputs.permission-merge-queues }}
+      permission-metadata: ${{ steps.ghapp-permissions.outputs.permission-metadata }}
+      permission-organization-administration: ${{ steps.ghapp-permissions.outputs.permission-organization-administration }}
+      permission-organization-announcement-banners: ${{ steps.ghapp-permissions.outputs.permission-organization-announcement-banners }}
+      permission-organization-copilot-agent-settings: ${{ steps.ghapp-permissions.outputs.permission-organization-copilot-agent-settings }}
+      permission-organization-copilot-seat-management: ${{ steps.ghapp-permissions.outputs.permission-organization-copilot-seat-management }}
+      permission-organization-custom-org-roles: ${{ steps.ghapp-permissions.outputs.permission-organization-custom-org-roles }}
+      permission-organization-custom-properties: ${{ steps.ghapp-permissions.outputs.permission-organization-custom-properties }}
+      permission-organization-custom-roles: ${{ steps.ghapp-permissions.outputs.permission-organization-custom-roles }}
+      permission-organization-events: ${{ steps.ghapp-permissions.outputs.permission-organization-events }}
+      permission-organization-external-properties-for-repos: ${{ steps.ghapp-permissions.outputs.permission-organization-external-properties-for-repos }}
+      permission-organization-hooks: ${{ steps.ghapp-permissions.outputs.permission-organization-hooks }}
+      permission-organization-packages: ${{ steps.ghapp-permissions.outputs.permission-organization-packages }}
+      permission-organization-personal-access-token-requests: ${{ steps.ghapp-permissions.outputs.permission-organization-personal-access-token-requests }}
+      permission-organization-personal-access-tokens: ${{ steps.ghapp-permissions.outputs.permission-organization-personal-access-tokens }}
+      permission-organization-plan: ${{ steps.ghapp-permissions.outputs.permission-organization-plan }}
+      permission-organization-projects: ${{ steps.ghapp-permissions.outputs.permission-organization-projects }}
+      permission-organization-secrets: ${{ steps.ghapp-permissions.outputs.permission-organization-secrets }}
+      permission-organization-self-hosted-runners: ${{ steps.ghapp-permissions.outputs.permission-organization-self-hosted-runners }}
+      permission-organization-user-blocking: ${{ steps.ghapp-permissions.outputs.permission-organization-user-blocking }}
+      permission-packages: ${{ steps.ghapp-permissions.outputs.permission-packages }}
+      permission-pages: ${{ steps.ghapp-permissions.outputs.permission-pages }}
+      permission-profile: ${{ steps.ghapp-permissions.outputs.permission-profile }}
+      permission-pull-requests: ${{ steps.ghapp-permissions.outputs.permission-pull-requests }}
+      permission-repository-custom-properties: ${{ steps.ghapp-permissions.outputs.permission-repository-custom-properties }}
+      permission-repository-hooks: ${{ steps.ghapp-permissions.outputs.permission-repository-hooks }}
+      permission-repository-projects: ${{ steps.ghapp-permissions.outputs.permission-repository-projects }}
+      permission-secret-scanning-alerts: ${{ steps.ghapp-permissions.outputs.permission-secret-scanning-alerts }}
+      permission-secrets: ${{ steps.ghapp-permissions.outputs.permission-secrets }}
+      permission-security-events: ${{ steps.ghapp-permissions.outputs.permission-security-events }}
+      permission-single-file: ${{ steps.ghapp-permissions.outputs.permission-single-file }}
+      permission-starring: ${{ steps.ghapp-permissions.outputs.permission-starring }}
+      permission-statuses: ${{ steps.ghapp-permissions.outputs.permission-statuses }}
+      permission-vulnerability-alerts: ${{ steps.ghapp-permissions.outputs.permission-vulnerability-alerts }}
+      permission-workflows: ${{ steps.ghapp-permissions.outputs.permission-workflows }}
+
+  - name: Export GitHub token
+    shell: bash
+    run: echo "GHAPP_TOKEN=${{ steps.ghapp-token.outputs.token }}" >> $GITHUB_ENV

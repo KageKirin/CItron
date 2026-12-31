@@ -1,0 +1,42 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    strategy:
+      matrix:
+        registry:
+        - nuget
+        - github
+        include:
+        - registry: nuget
+          source: https://api.nuget.org/v3/index.json
+          api-key: env.NUGET_TOKEN
+        - registry: github
+          source: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+          api-key: env.GHAPP_TOKEN
+    env:
+      NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./gha/setup-auth
+        with:
+          ghapp-client-id: ${{ secrets.GHAPP_CLIENT_ID }}
+          ghapp-private-key: ${{ secrets.GHAPP_PRIVATE_KEY }}
+          repositories: ${{ github.repository }}
+          owner: ${{ github.repository_owner }}
+      - uses: ./gha/setup-system
+      - uses: ./gha/build
+        with:
+          configuration: 'Release'
+      - uses: ./gha/pack
+      - uses: ./gha/publish
+        with:
+          source: ${{ matrix.source }}
+          api-key: ${{ matrix.api-key }}

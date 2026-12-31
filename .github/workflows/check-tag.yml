@@ -1,0 +1,32 @@
+name: tag-check
+
+on:
+  push:
+    branches-ignore: [main, gh-pages]
+    paths: [gha/**, .github/**]
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths: [gha/**, .github/**]
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            gha
+      - id: setup-auth
+        uses: ./gha/setup-auth
+        with:
+          ghapp-client-id: ${{ secrets.GHAPP_CLIENT_ID }}
+          ghapp-private-key: ${{ secrets.GHAPP_PRIVATE_KEY }}
+          repositories: ${{ github.repository }}
+          owner: ${{ github.repository_owner }}
+      - uses: ./gha/release
+        with:
+          token: ${{ steps.setup-auth.outputs.token }}
+          dry-run: true
