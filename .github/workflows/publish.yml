@@ -17,12 +17,10 @@ jobs:
         include:
         - registry: nuget
           source: https://api.nuget.org/v3/index.json
-          api-key: env.NUGET_TOKEN
+          api-key: '$NUGET_API_KEY'
         - registry: github
           source: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
-          api-key: env.GHAPP_TOKEN
-    env:
-      NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+          api-key: '$GHAPP_TOKEN'
     steps:
       - uses: actions/checkout@v4
       - uses: ./gha/setup-auth
@@ -31,6 +29,8 @@ jobs:
           ghapp-private-key: ${{ secrets.GHAPP_PRIVATE_KEY }}
           repositories: ${{ github.repository }}
           owner: ${{ github.repository_owner }}
+          auth-nuget: ${{ matrix.registry == 'nuget' && 'true' }}
+          nuget-user: ${{ secrets.NUGET_USER }}
       - uses: ./gha/setup-system
       - uses: ./gha/build
         with:
